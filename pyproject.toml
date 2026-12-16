@@ -1,0 +1,42 @@
+[project]
+name = "mini-office-mcp"
+version = "0.1.0"
+description = "MCP server with small, composable tools to create, read and edit Word (.docx) and Excel (.xlsx) files"
+readme = "README.md"
+authors = [
+    { name = "GabrielModog", email = "modog.dev@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "mcp[cli]>=2.3.0",
+    "openpyxl>=3.1.5",
+    "python-docx>=1.2.0",
+]
+
+[project.scripts]
+mini-office-mcp = "mini_office_mcp:main"
+
+[project.optional-dependencies]
+fast = [
+    "python-calamine>=0.10.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
