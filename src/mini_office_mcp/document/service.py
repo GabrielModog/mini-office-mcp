@@ -80,7 +80,7 @@ def create_document(
     for text in paragraphs or []:
         document.add_paragraph(text)
     document.save(str(target))
-    return {"path": str(target), "paragraphs": len(document.paragraphs)}
+    return {"path": paths.display(target), "paragraphs": len(document.paragraphs)}
 
 
 def read_document(path: str) -> dict[str, Any]:

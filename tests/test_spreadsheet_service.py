@@ -126,7 +126,7 @@ def test_formats(tmp_path, xlsx):
 
 def test_root_restriction(xlsx, tmp_path, monkeypatch):
     monkeypatch.setenv("MINI_OFFICE_ROOT", str(tmp_path / "sub"))
-    with pytest.raises(Exception, match="outside the allowed root"):
+    with pytest.raises(Exception, match="outside the allowed folder"):
         s.list_sheets(xlsx)
 
 

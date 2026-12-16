@@ -52,6 +52,52 @@ claude mcp add mini-office -- uv --directory /path/to/mini-office-mcp run mini-o
 `MINI_OFFICE_ROOT` (optional) restricts every read and write to that folder; relative paths are resolved
 against it. Without it, any path the process can access is allowed.
 
+## Docker
+
+The image runs the same stdio server, with the `fast` extra included, as a non-root user. It sees only
+the host folder you mount at `/data`; files are read and written there directly, so they stay on the host
+after the container exits.
+
+```sh
+docker build -t mini-office-mcp .
+```
+
+Client config (Claude Desktop):
+
+```json
+{
+  "mcpServers": {
+    "mini-office": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-v", "C:/Users/me/Documents:/data",
+        "-e", "MINI_OFFICE_HOST_ROOT=C:/Users/me/Documents",
+        "mini-office-mcp"
+      ]
+    }
+  }
+}
+```
+
+Claude Code:
+
+```sh
+claude mcp add mini-office -- docker run -i --rm -v "C:/Users/me/Documents:/data" -e "MINI_OFFICE_HOST_ROOT=C:/Users/me/Documents" mini-office-mcp
+```
+
+`MINI_OFFICE_HOST_ROOT` is the host folder that is mounted at `/data` (`MINI_OFFICE_ROOT`, set in the
+image). With it, the model can keep using host paths: `C:\Users\me\Documents\sales.xlsx` is read as
+`/data/sales.xlsx`, and paths in results and errors are shown as host paths again. Relative paths
+(`sales.xlsx`) work too. Any other drive path is rejected with a clear error.
+
+Notes:
+- Use `-i` (stdin must stay open for stdio) and never `-t`.
+- Docker Desktop must be running on Windows/macOS. Each client session starts a container (~1–2 s).
+- On Linux, add `--user "$(id -u):$(id -g)"` so new files are owned by you rather than uid 1000.
+- To expose more than one folder, mount it under `/data` (e.g. `-v D:/reports:/data/reports`); only
+  the `MINI_OFFICE_HOST_ROOT` folder gets host-path translation.
+
 ## Conventions
 
 **Spreadsheets (`xlsx_*`)**
@@ -133,6 +179,7 @@ used as a library:
 
 ```python
 from mini_office_mcp.spreadsheet import service as xlsx
+
 xlsx.find_and_write("sales.xlsx", "Product", "Cherry", "Status", "done", header_row=1)
 ```
 

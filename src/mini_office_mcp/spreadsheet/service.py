@@ -96,7 +96,7 @@ def create_workbook(path: str, sheets: list[str] | None = None, overwrite: bool 
         wb.save(target)
     finally:
         wb.close()
-    return {"path": str(target), "sheets": sheets or ["Sheet1"]}
+    return {"path": paths.display(target), "sheets": sheets or ["Sheet1"]}
 
 
 def list_sheets(path: str) -> dict[str, Any]:

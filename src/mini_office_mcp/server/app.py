@@ -3,6 +3,7 @@
 from mcp.server.mcpserver import MCPServer
 
 from mini_office_mcp import __version__
+from mini_office_mcp.core import paths
 from mini_office_mcp.server.document_tools import register_document_tools
 from mini_office_mcp.server.spreadsheet_tools import register_spreadsheet_tools
 
@@ -17,8 +18,18 @@ Files are standard OOXML, so they also open in Google Docs / Google Sheets.
 """
 
 
+def build_instructions() -> str:
+    root = paths.allowed_root()
+    if root is None:
+        return INSTRUCTIONS
+    return (
+        f"{INSTRUCTIONS}Files are only accessible inside {paths.display(root)}; paths outside it are rejected. "
+        "Relative paths are resolved against that folder.\n"
+    )
+
+
 def build_server() -> MCPServer:
-    server = MCPServer(name="mini-office", version=__version__, instructions=INSTRUCTIONS)
+    server = MCPServer(name="mini-office", version=__version__, instructions=build_instructions())
     register_spreadsheet_tools(server)
     register_document_tools(server)
     return server
